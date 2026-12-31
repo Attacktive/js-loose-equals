@@ -271,7 +271,7 @@ test(
 test(
 	'every rendered example evaluates to a value loosely equal to x',
 	() => {
-		const inputs = [undefined, null, true, false, 0, 1, 42, 42n, '', '0', '1', '5', 'abc', [], [0], [2], [1, 2], {}, new Date()];
+		const inputs = [undefined, null, true, false, 0, 1, 42, 42n, 9007199254740993n, '', '0', '1', '5', 'abc', 'a"\\\nb', [], [0], [2], [1, 2], {}, new Date(0), Symbol('example'), Object(Symbol('boxed')), () => 1];
 
 		for (const x of inputs) {
 			const { examples } = giveExamples(x);
@@ -279,7 +279,7 @@ test(
 			for (const { value, depth } of examples) {
 				const rendered = format(value, depth);
 
-				assert.ok(eval(rendered) == x, `expected ${rendered} == ${format(x)}`);
+				assert.equal(eval(`x == ${rendered}`), true, `expected x == ${rendered}`);
 			}
 		}
 	}

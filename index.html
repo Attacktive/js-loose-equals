@@ -16,26 +16,24 @@
 
 		<details class="info-box" open>
 			<summary><strong>💡 How it works</strong></summary>
-			<p>JavaScript's loose equality (<code>==</code>) performs type coercion, leading to surprising results. Enter any JavaScript expression to see what other values are loosely equal to it.</p>
+			<p>JavaScript's loose equality (<code>==</code>) performs type coercion, leading to surprising results. Enter a JavaScript expression to see what other values are loosely equal to it.</p>
 		</details>
 
 		<div class="workspace">
 			<section class="input-panel">
 				<label for="input">const x =</label>
 				<textarea id="input" rows="4" placeholder="Try: false, 0, '', [], null, undefined, '1', [1], or even complex expressions!" aria-label="JavaScript expression to evaluate" aria-describedby="input-help">false</textarea>
+				<span id="input-help" class="hint">Submitting runs JavaScript on this page. Only run code you trust.</span>
 				<div class="input-controls">
-					<span id="input-help" class="hint">Ctrl+Enter to run</span>
-					<button type="button" id="run">
-						<span class="button-text">Give examples</span>
-						<span class="spinner hidden" role="status" aria-hidden="true"></span>
-					</button>
+					<span class="hint">Ctrl+Enter to run</span>
+					<button type="button" id="run">Give examples</button>
 				</div>
-				<label for="x-evaluated-to" class="hint">Evaluated as:</label>
-				<pre class="evaluated"><code id="x-evaluated-to">undefined</code></pre>
+				<span class="hint">Evaluated as:</span>
+				<pre class="evaluated"><code id="x-evaluated-to">Not evaluated</code></pre>
 			</section>
 
 			<section class="output-panel">
-				<p>The following are also true:</p>
+				<p>Results:</p>
 				<pre id="output" aria-live="polite"></pre>
 			</section>
 		</div>

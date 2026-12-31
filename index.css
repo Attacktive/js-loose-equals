@@ -115,9 +115,6 @@ h2 {
 }
 
 #run {
-	display: flex;
-	align-items: center;
-	gap: 0.4rem;
 	padding: 0.45rem 1.1rem;
 	background: #0d6efd;
 	color: #fff;
@@ -134,23 +131,6 @@ h2 {
 #run:disabled {
 	opacity: 0.65;
 	cursor: not-allowed;
-}
-
-.spinner {
-	width: 0.85rem;
-	height: 0.85rem;
-	border: 0.15em solid currentcolor;
-	border-right-color: transparent;
-	border-radius: 50%;
-	animation: spin 0.75s linear infinite;
-}
-
-@keyframes spin {
-	to { transform: rotate(360deg); }
-}
-
-.hidden {
-	display: none;
 }
 
 .evaluated {

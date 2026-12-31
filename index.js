@@ -4,10 +4,16 @@ const input = document.querySelector('#input');
 const xEvaluatedTo = document.querySelector('#x-evaluated-to');
 const output = document.querySelector('#output');
 const runButton = document.querySelector('#run');
-const buttonText = runButton.querySelector('.button-text');
-const spinner = runButton.querySelector('.spinner');
 
 runButton.addEventListener('click', run);
+runButton.addEventListener(
+	'keydown',
+	(event) => {
+		if (event.repeat && event.key === 'Enter') {
+			event.preventDefault();
+		}
+	}
+);
 
 function onBodyLoad() {
 	const footer = document.querySelector('#user-agent');
@@ -18,7 +24,11 @@ function onBodyLoad() {
 		'keydown',
 		(event) => {
 			if (event.ctrlKey && event.code === 'Enter') {
-				run();
+				event.preventDefault();
+
+				if (!event.repeat && !runButton.disabled) {
+					run();
+				}
 			}
 		}
 	);
@@ -26,82 +36,64 @@ function onBodyLoad() {
 	onInput();
 }
 
-/**
- * Evaluates the input as `x` and reflects it into #x-evaluated-to; throws when the input is not a valid expression.
- * @return {*} the evaluated value
- */
-function evaluateInput() {
-	const toEval = `x = ${input.value}`;
-	console.debug('toEval', toEval);
-
-	let x = undefined;
-	eval(toEval);
-
-	xEvaluatedTo.textContent = `const x = ${format(x)};`;
-
-	return x;
+function onInput() {
+	runButton.disabled = !input.value.trim();
+	xEvaluatedTo.textContent = 'Not evaluated';
+	output.textContent = '';
+	output.classList.remove('success', 'error');
 }
 
-function onInput() {
-	if (input.value.length > 0) {
-		runButton.removeAttribute('disabled');
+function describeInput(value, source) {
+	if (typeof value === 'symbol') {
+		return `x: ${String(value)}`;
+	}
 
-		try {
-			evaluateInput();
-		} catch (error) {
-			console.error(error);
+	if (typeof value === 'function') {
+		return 'x: function';
+	}
 
-			xEvaluatedTo.textContent = 'Invalid expression';
-		}
-	} else {
-		runButton.setAttribute('disabled', '');
-		xEvaluatedTo.textContent = 'undefined';
+	// Arbitrary objects can lose properties or invoke user code during JSON serialization.
+	if (value !== null && typeof value === 'object' && !(value instanceof Date)) {
+		return `const x = (${source}\n);`;
+	}
+
+	return `const x = ${format(value)};`;
+}
+
+function describeError(error) {
+	try {
+		return String(error);
+	} catch {
+		return 'The expression threw a value that cannot be displayed.';
 	}
 }
 
 function run() {
-	runButton.disabled = true;
-	buttonText.classList.add('hidden');
-	spinner.classList.remove('hidden');
-
-	let result;
+	const source = input.value.replace(/;\s*$/, '');
 
 	try {
-		const x = evaluateInput();
+		const x = eval(`(${source}\n)`);
 		const { isInfinite, examples } = giveExamples(x);
+		xEvaluatedTo.textContent = describeInput(x, source);
+		output.classList.remove('error');
+		output.classList.toggle('success', examples.length > 0);
 
-		if (examples.length > 0) {
-			result = examples
-				.map(({ value, depth }) => `x == ${format(value, depth)}`)
-				.join('\n');
+		if (examples.length === 0) {
+			output.textContent = 'No loosely equal examples found.';
 
-			if (isInfinite) {
-				result = result.concat('\n…');
-			}
-
-			output.classList.add('success');
-		} else {
-			result = `Nothing is loosely equal to ${format(x)}.`;
+			return;
 		}
 
-		output.classList.remove('error');
-	} catch (error) {
-		console.error(error);
+		const comparisons = examples.map(({ value, depth }) => `x == ${format(value, depth)}`);
+		if (isInfinite) {
+			comparisons.push('…');
+		}
 
-		xEvaluatedTo.textContent = 'undefined';
-		result = error.message || error.stack;
+		output.textContent = comparisons.join('\n');
+	} catch (error) {
+		xEvaluatedTo.textContent = 'Evaluation failed';
+		output.textContent = describeError(error);
 		output.classList.add('error');
 		output.classList.remove('success');
 	}
-
-	output.textContent = result;
-
-	setTimeout(
-		() => {
-			runButton.disabled = false;
-			buttonText.classList.remove('hidden');
-			spinner.classList.add('hidden');
-		},
-		100
-	);
 }
