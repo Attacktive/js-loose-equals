@@ -43,8 +43,19 @@ function onInput() {
 	output.classList.remove('success', 'error');
 }
 
-function isPlainDate(value) {
-	return Object.getPrototypeOf(value) === Date.prototype && Reflect.ownKeys(value).length === 0;
+function describeObject(value, source) {
+	try {
+		if (Object.getPrototypeOf(value) === Date.prototype && Reflect.ownKeys(value).length === 0) {
+			return `const x = ${format(value)};`;
+		}
+	} catch (error) {
+		// A proxy can look like a plain Date but lack the internal timestamp required by getTime.
+		if (!(error instanceof TypeError)) {
+			throw error;
+		}
+	}
+
+	return `const x = (${source}\n);`;
 }
 
 function describeInput(value, source) {
@@ -57,8 +68,8 @@ function describeInput(value, source) {
 	}
 
 	// Arbitrary objects can lose properties or invoke user code during JSON serialization.
-	if (value !== null && typeof value === 'object' && !isPlainDate(value)) {
-		return `const x = (${source}\n);`;
+	if (value !== null && typeof value === 'object') {
+		return describeObject(value, source);
 	}
 
 	return `const x = ${format(value)};`;
