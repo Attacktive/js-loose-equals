@@ -22,19 +22,7 @@ function formatValue(input) {
 		case 'string':
 			return JSON.stringify(input);
 		case 'object':
-			if (input instanceof Symbol) {
-				return 'x';
-			}
-
-			if (input instanceof String) {
-				return `new String(${JSON.stringify(input.valueOf())})`;
-			}
-
-			if (input instanceof Date) {
-				return `new Date(${Date.prototype.getTime.call(input)})`;
-			}
-
-			return JSON.stringify(input);
+			return formatObject(input);
 		default:
 			if (Object.is(input, -0)) {
 				return '-0';
@@ -42,4 +30,20 @@ function formatValue(input) {
 
 			return String(input);
 	}
+}
+
+function formatObject(input) {
+	if (input instanceof Symbol) {
+		return 'x';
+	}
+
+	if (input instanceof String) {
+		return `new String(${JSON.stringify(input.valueOf())})`;
+	}
+
+	if (input instanceof Date) {
+		return `new Date(${Date.prototype.getTime.call(input)})`;
+	}
+
+	return JSON.stringify(input);
 }

@@ -43,6 +43,10 @@ function onInput() {
 	output.classList.remove('success', 'error');
 }
 
+function isPlainDate(value) {
+	return Object.getPrototypeOf(value) === Date.prototype && Reflect.ownKeys(value).length === 0;
+}
+
 function describeInput(value, source) {
 	if (typeof value === 'symbol') {
 		return `x: ${String(value)}`;
@@ -53,7 +57,7 @@ function describeInput(value, source) {
 	}
 
 	// Arbitrary objects can lose properties or invoke user code during JSON serialization.
-	if (value !== null && typeof value === 'object' && !(value instanceof Date)) {
+	if (value !== null && typeof value === 'object' && !isPlainDate(value)) {
 		return `const x = (${source}\n);`;
 	}
 
@@ -72,7 +76,8 @@ function run() {
 	const source = input.value.replace(/;\s*$/, '');
 
 	try {
-		const x = eval(`(${source}\n)`);
+		// Indirect eval keeps the result handler's local bindings out of the expression's scope.
+		const x = eval?.(`(${source}\n)`);
 		const { isInfinite, examples } = giveExamples(x);
 		xEvaluatedTo.textContent = describeInput(x, source);
 		output.classList.remove('error');
